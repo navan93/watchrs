@@ -1,4 +1,4 @@
-//! The watch operations used by the app, provided by each target.
+//! Watch operations used by the shared app.
 
 #![no_std]
 

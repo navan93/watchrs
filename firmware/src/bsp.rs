@@ -16,6 +16,7 @@ pub struct GreenBoard {
 }
 
 impl GreenBoard {
+    /// Claim the board's peripherals and prepare the backlight.
     pub fn take() -> Option<Self> {
         let device = Peripherals::take()?;
         // Only enable the PORT clock; preserve the other peripheral clocks.

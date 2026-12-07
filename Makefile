@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 
 CARGO ?= cargo
-WASM_PACK ?= wasm-pack
+WASM_BINDGEN ?= wasm-bindgen
 PYTHON ?= python3
 RUST_OBJCOPY ?= rust-objcopy
 UF2CONV ?= Sensor-Watch/utils/uf2conv.py
@@ -10,11 +10,10 @@ PORT ?= 8000
 # Make rustup shims and cargo-installed tools usable in a fresh macOS shell.
 export PATH := $(or $(CARGO_HOME),$(HOME)/.cargo)/bin:/opt/homebrew/opt/rustup/bin:/usr/local/opt/rustup/bin:$(PATH)
 
-# Keep Cargo and wasm-pack on the same path even when wasm-pack runs from app/.
 TARGET_DIR := $(abspath $(or $(CARGO_TARGET_DIR),target))
 override CARGO_TARGET_DIR := $(TARGET_DIR)
 export CARGO_TARGET_DIR
-FIRMWARE_ELF := $(TARGET_DIR)/thumbv6m-none-eabi/release/watchrs-app
+FIRMWARE_ELF := $(TARGET_DIR)/thumbv6m-none-eabi/release/watchrs-firmware
 FIRMWARE_BIN := $(TARGET_DIR)/watchrs-blinky.bin
 FIRMWARE_UF2 := $(TARGET_DIR)/watchrs-blinky.uf2
 
@@ -35,7 +34,7 @@ help:
 	  'make clean      Remove Cargo and simulator build artifacts'
 
 dev-check dev-init:
-	@CARGO="$(CARGO)" WASM_PACK="$(WASM_PACK)" PYTHON="$(PYTHON)" \
+	@CARGO="$(CARGO)" WASM_BINDGEN="$(WASM_BINDGEN)" PYTHON="$(PYTHON)" \
 	  RUST_OBJCOPY="$(RUST_OBJCOPY)" UF2CONV="$(UF2CONV)" sh scripts/dev-env.sh $@
 
 firmware:
@@ -47,7 +46,9 @@ uf2: firmware
 	$(PYTHON) "$(UF2CONV)" "$(FIRMWARE_BIN)" -b 0x2000 -c -o "$(FIRMWARE_UF2)"
 
 sim:
-	$(WASM_PACK) build app --target web --out-dir ../sim/pkg --no-pack --no-typescript --no-opt
+	$(CARGO) sim
+	$(WASM_BINDGEN) --target web --no-typescript --out-dir sim/pkg --out-name watchrs_sim \
+	  "$(TARGET_DIR)/wasm32-unknown-unknown/release/watchrs-sim.wasm"
 
 serve: sim
 	$(PYTHON) -m http.server "$(PORT)" --bind 127.0.0.1 --directory sim

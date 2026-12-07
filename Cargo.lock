@@ -342,12 +342,6 @@ dependencies = [
 name = "watchrs-app"
 version = "0.1.0"
 dependencies = [
- "cortex-m-rt",
- "panic-halt",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "watchrs-firmware",
- "watchrs-sim",
  "watchrs-watch-api",
 ]
 
@@ -357,6 +351,9 @@ version = "0.1.0"
 dependencies = [
  "atsaml22j",
  "cortex-m",
+ "cortex-m-rt",
+ "panic-halt",
+ "watchrs-app",
  "watchrs-watch-api",
 ]
 
@@ -366,6 +363,7 @@ version = "0.1.0"
 dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "watchrs-app",
  "watchrs-watch-api",
 ]
 

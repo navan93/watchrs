@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-: "${CARGO:=cargo}" "${WASM_PACK:=wasm-pack}" "${PYTHON:=python3}"
+: "${CARGO:=cargo}" "${WASM_BINDGEN:=wasm-bindgen}" "${PYTHON:=python3}"
 : "${RUST_OBJCOPY:=rust-objcopy}" "${UF2CONV:=Sensor-Watch/utils/uf2conv.py}"
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
@@ -22,6 +22,12 @@ target_ready() {
 
 component_ready() {
     rustup component list --installed | grep -Eq "^$1(-|$)"
+}
+
+# The CLI and the Rust crate must use the same wasm-bindgen schema version.
+bindgen_version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3; exit }' Cargo.lock)
+bindgen_ready() {
+    [ "$("$WASM_BINDGEN" --version)" = "wasm-bindgen $bindgen_version" ]
 }
 
 check() {
@@ -50,7 +56,7 @@ check_env() {
         check 'Rustfmt' 'run make dev-init' component_ready rustfmt
         check 'LLVM tools' 'run make dev-init' component_ready llvm-tools
     fi
-    check 'wasm-pack' 'run make dev-init' "$WASM_PACK" --version
+    check "wasm-bindgen $bindgen_version" 'run make dev-init' bindgen_ready
     check 'rust-objcopy' 'run make dev-init' "$RUST_OBJCOPY" --version
     check 'rust-objdump' 'run make dev-init' rust-objdump --version
     check 'Sensor Watch UF2 converter' 'run make dev-init or set UF2CONV' test -r "$UF2CONV"
@@ -81,9 +87,9 @@ init_env() {
     fi
     rustup target add thumbv6m-none-eabi wasm32-unknown-unknown
     rustup component add llvm-tools-preview rustfmt
-    if ! "$WASM_PACK" --version >/dev/null 2>&1; then
-        [ "$WASM_PACK" = wasm-pack ] || fail "Configured wasm-pack is unavailable: $WASM_PACK"
-        "$CARGO" install --locked wasm-pack
+    if ! bindgen_ready 2>/dev/null; then
+        [ "$WASM_BINDGEN" = wasm-bindgen ] || fail "Configured WASM_BINDGEN must be version $bindgen_version: $WASM_BINDGEN"
+        "$CARGO" install --locked wasm-bindgen-cli --version "$bindgen_version"
     fi
     if ! "$RUST_OBJCOPY" --version >/dev/null 2>&1 || ! rust-objdump --version >/dev/null 2>&1; then
         [ "$RUST_OBJCOPY" = rust-objcopy ] || fail "Check configured RUST_OBJCOPY and rust-objdump: $RUST_OBJCOPY"

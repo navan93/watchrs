@@ -17,7 +17,7 @@ make dev-init   # Set up missing dependencies and recheck
 
 Setup uses your active Rustup toolchain, or installs stable if there isn't one.
 It adds the ARM and Wasm targets, Rustfmt and LLVM tools, installs missing
-`wasm-pack` and `cargo-binutils`, and clones the ignored `Sensor-Watch/`
+`wasm-bindgen-cli` (matching `Cargo.lock`) and `cargo-binutils`, and clones the ignored `Sensor-Watch/`
 checkout if needed for UF2 packaging. Existing checkouts are left intact.
 If you installed Homebrew outside its standard macOS prefix and use its
 Rustup, add `$(brew --prefix rustup)/bin` to your shell's `PATH`.
@@ -41,14 +41,13 @@ Run `make` (or `make help`) from the workspace root to list the available target
 
 ## Project layout
 
-- `app/` owns the shared watch `main` and the board and browser startup code.
-- `watch-api/` defines the `Watch` API: turn the backlight on or off and wait.
-- `firmware/` implements that API with SAM L22 GPIO and approximate CPU delays.
-- `sim/` implements that API with the Sensor Watch SVG and a browser timer.
+- `app/` is a target-agnostic `no_std` library with the shared async blinky loop.
+- `watch-api/` defines `Watch` for backlight and delays.
+- `firmware/src/main.rs` initializes the SAM L22 peripherals and drives the app.
+- `sim/src/main.rs` initializes the SVG backlight and runs the app with browser timers.
 
-Both builds start from `watchrs-app`. Cargo selects the HAL implementation
-for the target, and neither implementation depends on the app. Run
-`cargo test-app` to test the shared app with a fake watch.
+Both executables depend on `app/`; `app/` depends only on `watch-api/`. Each
+entry point initializes its own watch, then hands it to `watchrs_app::run`.
 
 ## Browser simulator
 
@@ -64,8 +63,9 @@ buttons do nothing.
 
 The simulator compiles Rust directly to WebAssembly with wasm-bindgen; it
 doesn't need Emscripten or a local `Sensor-Watch/` checkout. Run `make sim`
-after Rust changes and reload the page. `cargo sim` builds raw Wasm but does
-not generate the browser bindings.
+after Rust changes and reload the page. `cargo sim` enables the simulator's
+`browser` feature and builds for `wasm32-unknown-unknown`; `make sim` also
+generates the browser bindings that start its `main`.
 
 ## Green Sensor Watch blinky
 
@@ -74,11 +74,14 @@ upstream's `OSO-SWAT-A1-05` pin map. It blinks the red backlight on `PA20`;
 `PA21` (green) stays off. The blink rate is approximate and uses a busy wait,
 so this is a bench test, not battery-life firmware.
 
+`make firmware` enables the firmware binary's `board` feature and builds it
+for `thumbv6m-none-eabi`. Host and browser workspace checks skip this binary.
+
 From the workspace root, with the upstream `Sensor-Watch/` checkout present:
 
 ```sh
 make uf2
-rust-objdump -s -j .vector_table target/thumbv6m-none-eabi/release/watchrs-app
+rust-objdump -s -j .vector_table target/thumbv6m-none-eabi/release/watchrs-firmware
 ```
 
 The default output is `target/watchrs-blinky.uf2`. Set `UF2CONV` if your

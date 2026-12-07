@@ -3,18 +3,5 @@ name = "watchrs-app"
 version = "0.1.0"
 edition = "2024"
 
-[lib]
-crate-type = ["cdylib", "rlib"]
-
 [dependencies]
 watchrs-watch-api = { path = "../watch-api" }
-
-[target.thumbv6m-none-eabi.dependencies]
-cortex-m-rt = { version = "0.7.7", features = ["set-vtor"] }
-panic-halt = "1.0.0"
-watchrs-firmware = { path = "../firmware" }
-
-[target.wasm32-unknown-unknown.dependencies]
-wasm-bindgen = "0.2.130"
-wasm-bindgen-futures = "0.4.80"
-watchrs-sim = { path = "../sim" }
