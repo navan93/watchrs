@@ -2,6 +2,6 @@
 rustflags = ["-C", "link-arg=-Tlink.x"]
 
 [alias]
-firmware = "build -p watchrs-firmware --target thumbv6m-none-eabi --release"
-sim = "build -p watchrs-sim --target wasm32-unknown-unknown --release"
-test-core = "test -p watchrs-core"
+firmware = "build -p watchrs-app --bin watchrs-app --target thumbv6m-none-eabi --release"
+sim = "build -p watchrs-app --lib --target wasm32-unknown-unknown --release"
+test-app = "test -p watchrs-app --lib"

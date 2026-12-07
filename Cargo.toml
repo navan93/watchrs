@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "firmware", "sim"]
+members = ["app", "watch-api", "firmware", "sim"]
 
 [profile.release]
 opt-level = "s"
