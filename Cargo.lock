@@ -283,7 +283,6 @@ dependencies = [
  "cortex-m",
  "cortex-m-rt",
  "panic-halt",
- "watchrs-core",
 ]
 
 [[package]]
