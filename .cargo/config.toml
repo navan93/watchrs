@@ -1,0 +1,7 @@
+[target.thumbv6m-none-eabi]
+rustflags = ["-C", "link-arg=-Tlink.x"]
+
+[alias]
+firmware = "build -p watchrs-firmware --target thumbv6m-none-eabi --release"
+sim = "build -p watchrs-sim --target wasm32-unknown-unknown --release"
+test-core = "test -p watchrs-core"
