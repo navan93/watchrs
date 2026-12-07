@@ -12,7 +12,7 @@ fn main() -> ! {
     use panic_halt as _;
 
     let mut watch = bsp::GreenBoard::take().expect("board already initialized");
-    let mut app = pin!(watchrs_app::run(&mut watch));
+    let mut app = pin!(watchrs_app::app_main(&mut watch));
     let mut cx = Context::from_waker(Waker::noop());
 
     // The current board delay blocks, so the app never suspends on hardware.

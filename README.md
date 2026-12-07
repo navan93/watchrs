@@ -47,7 +47,7 @@ Run `make` (or `make help`) from the workspace root to list the available target
 - `sim/src/main.rs` initializes the SVG backlight and runs the app with browser timers.
 
 Both executables depend on `app/`; `app/` depends only on `watch-api/`. Each
-entry point initializes its own watch, then hands it to `watchrs_app::run`.
+entry point initializes its own watch, then hands it to `watchrs_app::app_main`.
 
 ## Browser simulator
 
